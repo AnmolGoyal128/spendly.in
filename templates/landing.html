@@ -1,0 +1,581 @@
+{% extends "base.html" %}
+
+{% block title %}Spendly — Track Every Rupee{% endblock %}
+
+{% block head %}
+<style>
+  /* ── Hero Gradient Background ── */
+  .hero-wrapper {
+    background: radial-gradient(ellipse 80% 60% at 60% 0%, #d4e8da 0%, transparent 60%),
+                radial-gradient(ellipse 50% 40% at 0% 80%, #e8f0eb 0%, transparent 60%),
+                var(--paper);
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* Floating decorative orbs */
+  .hero-wrapper::before {
+    content: '';
+    position: absolute;
+    top: -80px;
+    right: -80px;
+    width: 420px;
+    height: 420px;
+    background: radial-gradient(circle, rgba(26,71,42,0.07) 0%, transparent 70%);
+    border-radius: 50%;
+    pointer-events: none;
+    animation: floatOrb 8s ease-in-out infinite;
+  }
+  .hero-wrapper::after {
+    content: '';
+    position: absolute;
+    bottom: 20px;
+    left: -60px;
+    width: 280px;
+    height: 280px;
+    background: radial-gradient(circle, rgba(193,127,36,0.07) 0%, transparent 70%);
+    border-radius: 50%;
+    pointer-events: none;
+    animation: floatOrb 10s ease-in-out infinite reverse;
+  }
+
+  @keyframes floatOrb {
+    0%, 100% { transform: translateY(0px) scale(1); }
+    50%       { transform: translateY(20px) scale(1.04); }
+  }
+
+  /* ── Animated Badge ── */
+  .hero-badge {
+    animation: slideDown 0.6s ease both;
+  }
+
+  /* ── Hero Title animation ── */
+  .hero-title {
+    animation: slideUp 0.7s 0.1s ease both;
+  }
+
+  .hero-subtitle {
+    animation: slideUp 0.7s 0.2s ease both;
+  }
+
+  .hero-actions {
+    animation: slideUp 0.7s 0.3s ease both;
+  }
+
+  .hero-visual {
+    animation: fadeIn 0.9s 0.3s ease both;
+  }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes slideDown {
+    from { opacity: 0; transform: translateY(-12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: scale(0.96); }
+    to   { opacity: 1; transform: scale(1); }
+  }
+
+  /* ── Floating mock card ── */
+  .mock-card {
+    animation: cardFloat 5s ease-in-out infinite;
+  }
+
+  @keyframes cardFloat {
+    0%, 100% { transform: translateY(0px); box-shadow: 0 8px 40px rgba(0,0,0,0.06); }
+    50%       { transform: translateY(-8px); box-shadow: 0 20px 60px rgba(0,0,0,0.1); }
+  }
+
+  /* Animated bar fills */
+  .mock-bar { animation: barGrow 1.4s 0.5s ease both; transform-origin: left; }
+  @keyframes barGrow {
+    from { width: 0 !important; }
+  }
+
+  /* ── Stats section ── */
+  .stats-section {
+    background: var(--ink);
+    padding: 3rem 2rem;
+    border-top: 1px solid rgba(255,255,255,0.06);
+  }
+
+  .stats-inner {
+    max-width: var(--max-width);
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2rem;
+    text-align: center;
+  }
+
+  .stat-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 1rem;
+    border-right: 1px solid rgba(255,255,255,0.08);
+    transition: transform 0.3s ease;
+  }
+  .stat-item:hover { transform: translateY(-3px); }
+  .stat-item:last-child { border-right: none; }
+
+  .stat-number {
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 4vw, 3rem);
+    color: #fff;
+    line-height: 1;
+  }
+
+  .stat-accent { color: var(--accent-2); }
+
+  .stat-label {
+    font-size: 0.82rem;
+    color: rgba(255,255,255,0.5);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    font-weight: 500;
+  }
+
+  /* ── Enhanced Features section ── */
+  .section-label {
+    text-align: center;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 0.75rem;
+  }
+
+  .section-title {
+    font-family: var(--font-display);
+    font-size: clamp(1.75rem, 3vw, 2.5rem);
+    color: var(--ink);
+    text-align: center;
+    margin-bottom: 0.75rem;
+  }
+
+  .section-subtitle {
+    text-align: center;
+    font-size: 1rem;
+    color: var(--ink-muted);
+    max-width: 500px;
+    margin: 0 auto 3rem;
+    line-height: 1.7;
+  }
+
+  .feature-card {
+    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .feature-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius-md);
+    background: linear-gradient(135deg, rgba(26,71,42,0.04) 0%, transparent 60%);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .feature-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 16px 48px rgba(0,0,0,0.1);
+    border-color: var(--accent-light);
+  }
+
+  .feature-card:hover::before { opacity: 1; }
+
+  .feature-icon-wrap {
+    width: 48px;
+    height: 48px;
+    border-radius: var(--radius-sm);
+    background: var(--accent-light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1.25rem;
+    transition: background 0.25s, transform 0.25s;
+  }
+
+  .feature-card:hover .feature-icon-wrap {
+    background: var(--accent);
+    transform: rotate(-4deg) scale(1.1);
+  }
+
+  .feature-icon {
+    margin-bottom: 0;
+    color: var(--accent);
+    font-size: 1.25rem;
+    transition: color 0.25s;
+  }
+
+  .feature-card:hover .feature-icon { color: #fff; }
+
+  /* ── How it Works ── */
+  .how-section {
+    padding: 6rem 2rem;
+    background: var(--paper);
+  }
+
+  .how-inner {
+    max-width: var(--max-width);
+    margin: 0 auto;
+  }
+
+  .steps-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2rem;
+    margin-top: 3rem;
+    position: relative;
+  }
+
+  .steps-grid::before {
+    content: '';
+    position: absolute;
+    top: 28px;
+    left: calc(16.67% + 24px);
+    right: calc(16.67% + 24px);
+    height: 2px;
+    background: linear-gradient(to right, var(--accent-light), var(--accent-2-light));
+    z-index: 0;
+  }
+
+  .step-card {
+    text-align: center;
+    position: relative;
+    z-index: 1;
+  }
+
+  .step-number {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1.25rem;
+    box-shadow: 0 4px 20px rgba(26,71,42,0.25);
+    transition: transform 0.3s, box-shadow 0.3s;
+  }
+
+  .step-card:hover .step-number {
+    transform: scale(1.1);
+    box-shadow: 0 8px 32px rgba(26,71,42,0.35);
+  }
+
+  .step-title {
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    color: var(--ink);
+    margin-bottom: 0.5rem;
+  }
+
+  .step-body {
+    font-size: 0.9rem;
+    color: var(--ink-muted);
+    line-height: 1.6;
+  }
+
+  /* ── Dark CTA section ── */
+  .cta-section {
+    padding: 7rem 2rem;
+    background: var(--ink);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .cta-section::before {
+    content: '';
+    position: absolute;
+    top: -120px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 800px;
+    height: 400px;
+    background: radial-gradient(ellipse, rgba(26,71,42,0.35) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .cta-inner {
+    max-width: 600px;
+    margin: 0 auto;
+    text-align: center;
+    position: relative;
+    z-index: 1;
+  }
+
+  .cta-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent-2);
+    margin-bottom: 1rem;
+    display: block;
+  }
+
+  .cta-title {
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 4vw, 3rem);
+    color: #fff;
+    margin-bottom: 1.25rem;
+    line-height: 1.15;
+  }
+
+  .cta-body {
+    font-size: 1.05rem;
+    color: rgba(255,255,255,0.55);
+    margin-bottom: 2.5rem;
+    line-height: 1.7;
+  }
+
+  .btn-primary-light {
+    display: inline-block;
+    background: #fff;
+    color: var(--ink);
+    padding: 0.8rem 2rem;
+    border-radius: var(--radius-sm);
+    font-family: var(--font-body);
+    font-size: 0.95rem;
+    font-weight: 600;
+    transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+  }
+
+  .btn-primary-light:hover {
+    background: var(--accent-light);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+  }
+
+  /* ── Scroll reveal classes ── */
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* ── Responsive ── */
+  @media (max-width: 900px) {
+    .stats-inner { grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+    .steps-grid  { grid-template-columns: 1fr; }
+    .steps-grid::before { display: none; }
+  }
+
+  @media (max-width: 600px) {
+    .stats-inner { grid-template-columns: 1fr; }
+    .stat-item { border-right: none; border-bottom: 1px solid rgba(255,255,255,0.08); }
+    .stat-item:last-child { border-bottom: none; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- ═══════════════════════════════════════════ HERO ═══════════════════════════════════════════ -->
+<div class="hero-wrapper">
+  <section class="hero">
+    <div class="hero-inner">
+      <div class="hero-badge">✦ Personal Finance Tracker</div>
+      <h1 class="hero-title">
+        Know where your<br>
+        <em>money goes</em>
+      </h1>
+      <p class="hero-subtitle">
+        Log expenses, understand your spending patterns,
+        and take control of your financial life —
+        one transaction at a time.
+      </p>
+      <div class="hero-actions">
+        <a href="{{ url_for('register') }}" class="btn-primary">Start tracking free →</a>
+        <a href="{{ url_for('login') }}" class="btn-ghost">Sign in</a>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="mock-card">
+        <div class="mock-card-header">
+          <span class="mock-label">April 2026</span>
+          <span class="mock-total">₹14,820</span>
+        </div>
+        <div class="mock-bars">
+          <div class="mock-bar-row">
+            <span class="mock-cat">Bills</span>
+            <div class="mock-bar-track"><div class="mock-bar" style="width:72%"></div></div>
+            <span class="mock-amt">₹5,200</span>
+          </div>
+          <div class="mock-bar-row">
+            <span class="mock-cat">Food</span>
+            <div class="mock-bar-track"><div class="mock-bar mock-bar-2" style="width:48%"></div></div>
+            <span class="mock-amt">₹3,620</span>
+          </div>
+          <div class="mock-bar-row">
+            <span class="mock-cat">Health</span>
+            <div class="mock-bar-track"><div class="mock-bar mock-bar-3" style="width:30%"></div></div>
+            <span class="mock-amt">₹2,100</span>
+          </div>
+          <div class="mock-bar-row">
+            <span class="mock-cat">Travel</span>
+            <div class="mock-bar-track"><div class="mock-bar mock-bar-4" style="width:25%"></div></div>
+            <span class="mock-amt">₹1,900</span>
+          </div>
+          <div class="mock-bar-row">
+            <span class="mock-cat">Shopping</span>
+            <div class="mock-bar-track"><div class="mock-bar" style="width:17%;background:#7c6fcd"></div></div>
+            <span class="mock-amt">₹2,000</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ════════════════════════════════════════════ STATS ════════════════════════════════════════════ -->
+<section class="stats-section">
+  <div class="stats-inner">
+    <div class="stat-item">
+      <span class="stat-number">10K<span class="stat-accent">+</span></span>
+      <span class="stat-label">Active Users</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-number">₹2B<span class="stat-accent">+</span></span>
+      <span class="stat-label">Expenses Tracked</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-number">12<span class="stat-accent">+</span></span>
+      <span class="stat-label">Categories</span>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════ FEATURES ══════════════════════════════════════════ -->
+<section class="features">
+  <div class="features-inner" style="display:block;">
+    <p class="section-label reveal">What we offer</p>
+    <h2 class="section-title reveal">Everything you need to<br>own your finances</h2>
+    <p class="section-subtitle reveal">Simple, fast, and beautifully designed to make tracking a habit — not a chore.</p>
+    <div style="display:grid; grid-template-columns: repeat(3,1fr); gap:2rem;">
+      <div class="feature-card reveal">
+        <div class="feature-icon-wrap">
+          <div class="feature-icon">₹</div>
+        </div>
+        <h3 class="feature-title">Log expenses instantly</h3>
+        <p class="feature-body">Add any expense in seconds. Category, amount, date, description — all in one simple form.</p>
+      </div>
+      <div class="feature-card reveal" style="transition-delay:0.1s">
+        <div class="feature-icon-wrap">
+          <div class="feature-icon">◎</div>
+        </div>
+        <h3 class="feature-title">Understand your patterns</h3>
+        <p class="feature-body">See exactly where your money goes with category breakdowns and monthly summaries.</p>
+      </div>
+      <div class="feature-card reveal" style="transition-delay:0.2s">
+        <div class="feature-icon-wrap">
+          <div class="feature-icon">◷</div>
+        </div>
+        <h3 class="feature-title">Filter by time period</h3>
+        <p class="feature-body">View your spending for any date range — last week, last month, or a custom period.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════ HOW IT WORKS ══════════════════════════════════════════ -->
+<section class="how-section">
+  <div class="how-inner">
+    <p class="section-label reveal">How it works</p>
+    <h2 class="section-title reveal">Three steps to financial clarity</h2>
+    <p class="section-subtitle reveal">Get started in under a minute. No credit card required.</p>
+    <div class="steps-grid">
+      <div class="step-card reveal">
+        <div class="step-number">1</div>
+        <h3 class="step-title">Create an account</h3>
+        <p class="step-body">Sign up for free with just your name and email. No credit card required.</p>
+      </div>
+      <div class="step-card reveal" style="transition-delay:0.15s">
+        <div class="step-number">2</div>
+        <h3 class="step-title">Log your expenses</h3>
+        <p class="step-body">Add transactions by category, date, and amount anytime, anywhere.</p>
+      </div>
+      <div class="step-card reveal" style="transition-delay:0.3s">
+        <div class="step-number">3</div>
+        <h3 class="step-title">Gain insights</h3>
+        <p class="step-body">Watch your spending patterns emerge and make smarter money decisions.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════ CTA ═══════════════════════════════════════════ -->
+<section class="cta-section">
+  <div class="cta-inner">
+    <span class="cta-label">Get started today</span>
+    <h2 class="cta-title">Ready to take control of your money?</h2>
+    <p class="cta-body">Join thousands of people who have already taken charge of their finances with Spendly. It's free, forever.</p>
+    <a href="{{ url_for('register') }}" class="btn-primary-light">Create your free account →</a>
+  </div>
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Scroll reveal observer
+  const revealEls = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.15 });
+  revealEls.forEach(el => observer.observe(el));
+
+  // Counter animation for stats
+  function animateCounter(el, target, prefix = '', suffix = '') {
+    let start = 0;
+    const duration = 1800;
+    const step = (timestamp) => {
+      if (!start) start = timestamp;
+      const progress = Math.min((timestamp - start) / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      el.innerHTML = prefix + Math.floor(eased * target).toLocaleString() + suffix;
+      if (progress < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+
+  const statsSection = document.querySelector('.stats-section');
+  let counted = false;
+  const statObserver = new IntersectionObserver((entries) => {
+    if (entries[0].isIntersecting && !counted) {
+      counted = true;
+      document.querySelectorAll('.stat-number').forEach((el, i) => {
+        const accent = el.querySelector('.stat-accent');
+        const accentText = accent ? accent.textContent : '';
+        if (i === 0)      { el.innerHTML = '0<span class="stat-accent">+</span>'; animateCounter(el, 10000, '', ''); el.innerHTML = ''; animateCounter(el, 10, '', 'K<span class="stat-accent">+</span>'); }
+        else if (i === 1) { el.innerHTML = '₹0<span class="stat-accent">+</span>'; animateCounter(el, 2, '₹', 'B<span class="stat-accent">+</span>'); }
+        else              { el.innerHTML = '0<span class="stat-accent">+</span>'; animateCounter(el, 12, '', '<span class="stat-accent">+</span>'); }
+      });
+    }
+  }, { threshold: 0.5 });
+  if (statsSection) statObserver.observe(statsSection);
+</script>
+{% endblock %}
